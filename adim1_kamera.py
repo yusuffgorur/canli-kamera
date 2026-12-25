@@ -3,6 +3,20 @@ import cv2
 
 KAYNAK = 0                     # kameran yoksa: "ornek/oda.mp4"
 
-# YAZ: 1) kamera = cv2.VideoCapture(KAYNAK)
-#      2) döngü: read -> imshow -> waitKey, q'ya basılınca çık
-#      3) kamerayı bırak, pencereleri kapat
+kamera = cv2.VideoCapture(KAYNAK)
+if not kamera.isOpened():
+    raise RuntimeError(f"Kaynak açılamadı: {KAYNAK!r}")
+
+while True:
+    tamam, kare = kamera.read()
+    if not tamam:
+        break
+    cv2.imshow("Kamera", kare)
+    tus = cv2.waitKey(1) & 0xFF
+    if tus in (ord("q"), ord("Q")):
+        break
+    if cv2.getWindowProperty("Kamera", cv2.WND_PROP_VISIBLE) < 1:
+        break
+
+kamera.release()
+cv2.destroyAllWindows()
