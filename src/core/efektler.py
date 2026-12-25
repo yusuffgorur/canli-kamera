@@ -118,9 +118,10 @@ def ton_sec(kare: np.ndarray, yari: int = 20) -> int:
 def renk_maskesi(kare: np.ndarray, ton: int, tolerans: int = 10,
                  en_az_s: int = 90, en_az_v: int = 40) -> np.ndarray:
     """Tonu 'ton'a yakın, yeterince canlı ve aydınlık pikseller True olur."""
-    # YAZ: 1) h, s, v = cv2.split(hsv(kare))   2) h ile ton farkı (int16, np.abs)
-    #      3) çember: np.minimum(fark, 180 - fark)   4) üç koşulu & ile birleştir
-    raise NotImplementedError
+    h, s, v = cv2.split(hsv(kare))
+    fark = np.abs(h.astype(np.int16) - ton)
+    fark = np.minimum(fark, 180 - fark)
+    return (fark <= tolerans) & (s >= en_az_s) & (v >= en_az_v)
 
 
 def temizle(maske: np.ndarray, boy: int = 5) -> np.ndarray:
@@ -133,5 +134,4 @@ def temizle(maske: np.ndarray, boy: int = 5) -> np.ndarray:
 
 def pelerin(kare: np.ndarray, arka_plan: np.ndarray, maske: np.ndarray) -> np.ndarray:
     """Maskenin True olduğu yere arka planı, diğer yere canlı kareyi koy."""
-    # YAZ: np.where(koşul, doğruysa, yanlışsa). Maskeyi maske[:, :, None] ile 3 kanala aç.
-    raise NotImplementedError
+    return np.where(maske[:, :, None], arka_plan, kare)
