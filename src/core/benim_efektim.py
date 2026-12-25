@@ -21,6 +21,14 @@ def ayna_yuz(kare: np.ndarray, t: float) -> np.ndarray:
     return sonuc
 
 
+def hayalet(kare: np.ndarray, t: float) -> np.ndarray:
+    """Kırmızı kanalı sola, mavi kanalı sağa kaydırarak hayalet etkisi verir."""
+    sonuc = kare.copy()
+    sonuc[:, :, 0] = np.roll(kare[:, :, 0], -10, axis=1)
+    sonuc[:, :, 2] = np.roll(kare[:, :, 2], 10, axis=1)
+    return sonuc
+
+
 def piksel(kare: np.ndarray, t: float) -> np.ndarray:
     """Görüntüyü 16x16 bloklara bölüp retro piksel görünümü verir."""
     h, w = kare.shape[:2]
@@ -50,6 +58,7 @@ def dalga(kare: np.ndarray, t: float) -> np.ndarray:
 EFEKTLER = {
     "Pop-art": popart,
     "Ayna yüz": ayna_yuz,
+    "Hayalet": hayalet,
     "Piksel": piksel,
     "Termal": termal,
     "Dalga": dalga,

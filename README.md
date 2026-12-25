@@ -38,7 +38,7 @@ python canli_kamera.py ornek/oda.mp4
 | `b` | Arka planı al (görünmezlik pelerini için) |
 | `r` | Ortadaki bölgeden renk tonu seç |
 | `p` | Görünmezlik pelerini modu |
-| `e` | Özel efektler (`Pop-art`, `Ayna yüz`, `Piksel`, `Termal`, `Dalga`) |
+| `e` | Özel efektler (`Pop-art`, `Ayna yüz`, `Hayalet`, `Piksel`, `Termal`, `Dalga`) |
 | `s` | Anlık fotoğrafı `cekilenler/` klasörüne kaydet |
 | `q` | Çıkış |
 
