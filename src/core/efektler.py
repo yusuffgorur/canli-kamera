@@ -51,22 +51,23 @@ def hazirla(kare: np.ndarray) -> np.ndarray:
 
 def hareket_maskesi(once: np.ndarray, simdi: np.ndarray, esik: int = 15) -> np.ndarray:
     """İki gri kare arasında 'esik'ten çok değişen pikseller True olur."""
-    # YAZ: 1) iki kareyi int16'ya çevir   2) çıkar, np.abs al   3) > esik
-    raise NotImplementedError
+    fark = np.abs(simdi.astype(np.int16) - once.astype(np.int16))
+    return fark > esik
 
 
 def hareket_orani(maske: np.ndarray) -> float:
     """Piksellerin yüzde kaçı değişti? True=1, False=0 -> ortalama = oran."""
-    # YAZ: maske.mean() True'ların oranını verir (0-1). Yüzde istiyoruz.
-    raise NotImplementedError
+    return float(maske.mean() * 100)
 
 
 def hareket_kutusu(maske: np.ndarray, en_az: int = 3):
     """Hareketi çevreleyen dikdörtgen: (sol, üst, sağ, alt). Hareket yoksa None."""
-    # YAZ: 1) maske.sum(axis=1) her satırdaki True sayısı -> en_az'ı geçen satırlar
-    #      2) axis=0 ile aynısı sütunlar için   3) boşsa None
-    #      4) ilk ve son: (sol, üst, sağ, alt), hepsi int
-    raise NotImplementedError
+    satirlar = np.where(maske.sum(axis=1) >= en_az)[0]
+    sutunlar = np.where(maske.sum(axis=0) >= en_az)[0]
+    if len(satirlar) == 0 or len(sutunlar) == 0:
+        return None
+    return (int(sutunlar[0]), int(satirlar[0]),
+            int(sutunlar[-1]), int(satirlar[-1]))
 
 
 def cerceve_ciz(kare: np.ndarray, kutu, renk=(230, 60, 50), k: int = 4) -> np.ndarray:
@@ -91,10 +92,12 @@ class Alarm:
     son: float | None = None
 
     def guncelle(self, oran: float, an: float) -> bool:
-        # YAZ: 1) oran eşiğin altındaysa False
-        #      2) son alarmdan beri 'bekleme' saniye geçmediyse False
-        #      3) yoksa self.son = an ve True
-        raise NotImplementedError
+        if oran < self.esik_orani:
+            return False
+        if self.son is not None and an - self.son < self.bekleme:
+            return False
+        self.son = an
+        return True
 
 
 # ====================================================================
