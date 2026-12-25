@@ -13,11 +13,44 @@ def popart(kare: np.ndarray, t: float) -> np.ndarray:
     return np.vstack([ust, alt])
 
 
-# def efektim(kare: np.ndarray, t: float) -> np.ndarray:
-#     sonuc = kare.copy()
-#     ...
-#     return sonuc
+def ayna_yuz(kare: np.ndarray, t: float) -> np.ndarray:
+    """Sol yarıyı sağ yarıya ayna gibi yansıtır."""
+    sonuc = kare.copy()
+    yari = kare.shape[1] // 2
+    sonuc[:, yari:] = kare[:, :kare.shape[1] - yari][:, ::-1]
+    return sonuc
 
 
-# Yeni efektini yazınca buraya ekle: "isim": fonksiyon
-EFEKTLER = {"Pop-art": popart}
+def piksel(kare: np.ndarray, t: float) -> np.ndarray:
+    """Görüntüyü 16x16 bloklara bölüp retro piksel görünümü verir."""
+    h, w = kare.shape[:2]
+    kucuk = kare[::16, ::16]
+    buyuk = kucuk.repeat(16, axis=0).repeat(16, axis=1)
+    return buyuk[:h, :w].copy()
+
+
+def termal(kare: np.ndarray, t: float) -> np.ndarray:
+    """Parlaklığa göre ısı kamerası renklerine boyar (mavi -> kırmızı -> sarı)."""
+    g = 0.299 * kare[:, :, 0] + 0.587 * kare[:, :, 1] + 0.114 * kare[:, :, 2]
+    r = np.interp(g, [0, 90, 180, 255], [15, 180, 255, 255])
+    gr = np.interp(g, [0, 110, 200, 255], [10, 20, 190, 255])
+    b = np.interp(g, [0, 80, 170, 255], [120, 200, 30, 180])
+    return np.stack([r, gr, b], axis=2).astype(np.uint8)
+
+
+def dalga(kare: np.ndarray, t: float) -> np.ndarray:
+    """Satırları zamana bağlı sinüs dalgasıyla yatay kaydırır."""
+    h, w = kare.shape[:2]
+    satirlar = np.arange(h)[:, None]
+    kayma = (np.sin(satirlar / 18.0 + t * 4.0) * 14.0).astype(np.int32)
+    sutunlar = (np.arange(w)[None, :] + kayma) % w
+    return kare[satirlar, sutunlar].copy()
+
+
+EFEKTLER = {
+    "Pop-art": popart,
+    "Ayna yüz": ayna_yuz,
+    "Piksel": piksel,
+    "Termal": termal,
+    "Dalga": dalga,
+}
